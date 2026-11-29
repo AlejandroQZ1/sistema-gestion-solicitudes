@@ -1,5 +1,8 @@
 # Sistema de gestión de solicitudes
 
+> La arquitectura y los pasos de ejecución del tercer avance se encuentran en
+> [PROYECTO3.md](PROYECTO3.md).
+
 Aplicación ASP.NET Core 8 con Razor Pages, Dapper, Bootstrap y base de datos MySQL/MariaDB.
 
 La solución incluye usuarios y acceso, representantes, estados, solicitudes, desgloses, tareas y reportes. La rama `develop` reúne los módulos para pruebas de integración.

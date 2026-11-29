@@ -1,0 +1,8 @@
+{
+  "solution": {
+    "path": "AdministracionSoluciones.sln",
+    "projects": [
+      "AdministracionSoluciones.Api\\AdministracionSoluciones.Api.csproj"
+    ]
+  }
+}
