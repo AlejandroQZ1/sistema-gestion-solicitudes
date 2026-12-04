@@ -3,10 +3,12 @@ import {
   ChevronLeft,
   FileText,
   LayoutDashboard,
+  LogOut,
   Menu,
+  Users,
 } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { getStoredUser } from '../services/sessionStorage.js'
+import { getStoredUser, logout } from '../services/sessionStorage.js'
 import logo from '../assets/logo-siges.svg'
 import './AppLayout.css'
 
@@ -21,6 +23,12 @@ const menuGroups = [
     label: 'Gestión',
     items: [
       { to: '/solicitudes', label: 'Solicitudes', icon: FileText },
+    ],
+  },
+  {
+    label: 'Administración',
+    items: [
+      { to: '/usuarios', label: 'Usuarios', icon: Users },
     ],
   },
 ]
@@ -122,6 +130,11 @@ function AppLayout() {
             <span className="user-avatar" aria-label={`Avatar de ${displayName}`}>
               {getInitials(displayName)}
             </span>
+            {/* USR1: cerrar sesión borra el token JWT guardado y vuelve al login. */}
+            <button className="logout-button" type="button" onClick={logout} title="Cerrar sesión">
+              <LogOut aria-hidden="true" size={18} />
+              <span>Cerrar sesión</span>
+            </button>
           </div>
         </header>
 

@@ -37,3 +37,20 @@ export function subscribeToSession(listener) {
     window.removeEventListener('siges-session', listener)
   }
 }
+
+// USR1 - Cierre de sesión hecho por el usuario.
+// Sirve para que el login no muestre "Por favor inicie sesión" cuando el usuario salió a propósito.
+let cierreManual = false
+
+export function logout() {
+  cierreManual = true
+  clearSession(getSessionToken())
+}
+
+export function isManualLogout() {
+  return cierreManual
+}
+
+export function resetManualLogout() {
+  cierreManual = false
+}

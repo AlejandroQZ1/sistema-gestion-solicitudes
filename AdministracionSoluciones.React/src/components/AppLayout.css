@@ -204,6 +204,31 @@
   box-shadow: 0 6px 16px rgb(35 103 209 / 24%);
 }
 
+.logout-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--navy-800);
+  background: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.logout-button:hover {
+  border-color: var(--blue-600);
+  color: var(--blue-600);
+}
+
+@media (max-width: 575px) {
+  .logout-button span {
+    display: none;
+  }
+}
+
 .mobile-menu-button {
   display: none;
   width: 42px;

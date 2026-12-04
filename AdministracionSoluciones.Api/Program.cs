@@ -126,6 +126,7 @@ builder.Services.AddSingleton<ICifradoService, CifradoService>();
 builder.Services.AddScoped<IBitacoraService, BitacoraService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ITareaService, TareaService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 var app = builder.Build();
 
@@ -144,6 +145,7 @@ app.UseAuthorization();
 
 app.MapSesionEndpoints();
 app.MapTareaEndpoints();
+app.MapUsuarioEndpoints();
 
 app.Run();
 

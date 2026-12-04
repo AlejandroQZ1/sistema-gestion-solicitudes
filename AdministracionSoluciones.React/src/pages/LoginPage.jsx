@@ -1,14 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import logo from '../assets/logo-siges.svg'
 import MessageDialog from '../components/MessageDialog.jsx'
 import { requestJson } from '../services/apiClient.js'
-import { saveSession } from '../services/sessionStorage.js'
+import { resetManualLogout, saveSession } from '../services/sessionStorage.js'
 
 export default function LoginPage() {
   const { state } = useLocation()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  // Después de mostrar el login, cualquier acceso sin sesión vuelve a mostrar el aviso.
+  useEffect(() => resetManualLogout(), [])
 
   async function submit(event) {
     event.preventDefault()

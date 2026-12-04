@@ -59,6 +59,8 @@ a:focus-visible {
 
 .message-dialog {
   width: min(480px, calc(100% - 32px));
+  /* Bootstrap .card usa flex: sin esto el diálogo se estira a toda la altura. */
+  height: fit-content;
 }
 
 .message-dialog::backdrop {
