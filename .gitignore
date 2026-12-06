@@ -371,6 +371,13 @@ FodyWeavers.xsd
 **/.env
 **/.env.*
 !**/.env.example
+!**/appsettings.example.json
+
+# React / Vite
+**/dist/
+**/.vite/
+**/coverage/
+/tmp/
 
 # Certificados y claves privadas
 *.pfx

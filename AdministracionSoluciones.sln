@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdministracionSoluciones.Se
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PruebasEXT7", "PruebasEXT7\PruebasEXT7.csproj", "{18A3EA18-0F4F-4A38-89C5-CC588351F5F1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdministracionSoluciones.Api", "AdministracionSoluciones.Api\AdministracionSoluciones.Api.csproj", "{83EDEB0D-A463-4569-A5FA-28DA85335A18}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -42,5 +44,9 @@ Global
 		{18A3EA18-0F4F-4A38-89C5-CC588351F5F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{18A3EA18-0F4F-4A38-89C5-CC588351F5F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{18A3EA18-0F4F-4A38-89C5-CC588351F5F1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83EDEB0D-A463-4569-A5FA-28DA85335A18}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83EDEB0D-A463-4569-A5FA-28DA85335A18}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83EDEB0D-A463-4569-A5FA-28DA85335A18}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83EDEB0D-A463-4569-A5FA-28DA85335A18}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
