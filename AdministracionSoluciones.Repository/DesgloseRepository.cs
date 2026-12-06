@@ -7,7 +7,7 @@ namespace AdministracionSoluciones.Repository
     /// Repositorio de acceso a datos para Desgloses de Solicitudes (SOL2).
     /// Utiliza Dapper sobre MySQL.
     /// </summary>
-    public class DesgloseRepository
+    public class DesgloseRepository : IDesgloseRepository
     {
         private readonly IDbConnectionFactory _dbConnectionFactory;
 
@@ -32,6 +32,8 @@ namespace AdministracionSoluciones.Repository
                         d.Total,
                         d.Observaciones,
                         d.PorcentajeCobro,
+                        d.DesglosePropuestaID,
+                        d.PropuestaID,
                         s.ConsecutivoOficio,
                         s.Titulo AS TituloSolicitud
                     FROM desgloses d
@@ -59,6 +61,8 @@ namespace AdministracionSoluciones.Repository
                         d.Total,
                         d.Observaciones,
                         d.PorcentajeCobro,
+                        d.DesglosePropuestaID,
+                        d.PropuestaID,
                         s.ConsecutivoOficio,
                         s.Titulo AS TituloSolicitud
                     FROM desgloses d
@@ -85,7 +89,7 @@ namespace AdministracionSoluciones.Repository
             }
         }
 
-        public async Task<int> UpdateAsync(Desglose desglose)
+        public async Task<int> UpdateAsync(Desglose desglose, int? solicitudEsperadaId = null)
         {
             using (var connection = _dbConnectionFactory.CreateConnection())
             {
@@ -99,17 +103,31 @@ namespace AdministracionSoluciones.Repository
                         Monto = @Monto,
                         Observaciones = @Observaciones,
                         PorcentajeCobro = @PorcentajeCobro
-                    WHERE DesgloseID = @DesgloseID";
+                    WHERE DesgloseID = @DesgloseID
+                      AND (@SolicitudEsperadaID IS NULL OR SolicitudID = @SolicitudEsperadaID)";
 
-                return await connection.ExecuteAsync(sql, desglose);
+                return await connection.ExecuteAsync(sql, new
+                {
+                    desglose.DesgloseID,
+                    desglose.SolicitudID,
+                    desglose.Mes,
+                    desglose.Anio,
+                    desglose.Horas,
+                    desglose.Monto,
+                    desglose.Observaciones,
+                    desglose.PorcentajeCobro,
+                    SolicitudEsperadaID = solicitudEsperadaId
+                });
             }
         }
 
-        public async Task<int> DeleteAsync(int id)
+        public async Task<int> DeleteAsync(int id, int? solicitudEsperadaId = null)
         {
             using (var connection = _dbConnectionFactory.CreateConnection())
             {
-                return await connection.ExecuteAsync("DELETE FROM desgloses WHERE DesgloseID = @Id", new { Id = id });
+                return await connection.ExecuteAsync(
+                    "DELETE FROM desgloses WHERE DesgloseID = @Id AND (@SolicitudEsperadaID IS NULL OR SolicitudID = @SolicitudEsperadaID)",
+                    new { Id = id, SolicitudEsperadaID = solicitudEsperadaId });
             }
         }
 

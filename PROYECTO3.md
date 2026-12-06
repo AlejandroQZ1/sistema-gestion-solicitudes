@@ -36,6 +36,13 @@ La solución completa también contiene los proyectos de avances anteriores.
 
 ## Primera ejecución
 
+Para una base MySQL local nueva y vacía, crear el esquema con
+`BaseDatos/siges_completa.sql`. Luego seleccionar la base `siges` y ejecutar,
+en este orden, `BaseDatos/04_Modulo_Externo.sql` y
+`BaseDatos/05_Ext7_Aprobacion.sql`. El primero agrega las columnas de
+publicación que lee el repositorio de solicitudes y el segundo incorpora
+la procedencia de los desgloses. Esta secuencia se probó en una base local vacía.
+
 API:
 
 ```powershell

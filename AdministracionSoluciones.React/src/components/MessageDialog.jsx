@@ -1,6 +1,14 @@
 import { useEffect, useId, useRef } from 'react'
 
-export default function MessageDialog({ title, children, onClose, onConfirm, busy = false }) {
+export default function MessageDialog({
+  title,
+  children,
+  onClose,
+  onConfirm,
+  busy = false,
+  confirmLabel = 'Sí',
+  busyLabel = 'Procesando…',
+}) {
   const dialog = useRef(null)
   const titleId = useId()
   const messageId = useId()
@@ -30,7 +38,7 @@ export default function MessageDialog({ title, children, onClose, onConfirm, bus
         </button>
         {onConfirm && (
           <button type="button" className="btn btn-danger" disabled={busy} onClick={onConfirm}>
-            Sí
+            {busy ? busyLabel : confirmLabel}
           </button>
         )}
       </div>

@@ -1,5 +1,6 @@
 ﻿
 using System.Data.Common;
+using System.Text;
 using AdministracionSoluciones.Entities;
 using AdministracionSoluciones.Repository;
 using AdministracionSoluciones.Services.Abstract;
@@ -246,7 +247,7 @@ public class SolicitudService :
             DatosBitacora(solicitud));
 
         return Resultado.Ok(
-            "La solicitud se creó correctamente.");
+            "La solicitud se creó correctamente.", solicitud.SolicitudID);
     }
 
     public async Task<Resultado> ActualizarAsync(
@@ -628,6 +629,20 @@ public class SolicitudService :
                 nameof(Solicitud.Titulo));
         }
 
+        if (SuperaLongitudMaximaMySql(solicitud.DocumentoRespuesta, 255))
+        {
+            return Resultado.Error(
+                "El documento de respuesta no puede superar los 255 caracteres.",
+                nameof(Solicitud.DocumentoRespuesta));
+        }
+
+        if (SuperaLongitudMaximaMySql(solicitud.DocumentoInicio, 255))
+        {
+            return Resultado.Error(
+                "El documento de inicio no puede superar los 255 caracteres.",
+                nameof(Solicitud.DocumentoInicio));
+        }
+
         if (solicitud.FechaIngreso == default)
         {
             return Resultado.Error(
@@ -661,6 +676,17 @@ public class SolicitudService :
         }
 
         return null;
+    }
+
+    private static bool SuperaLongitudMaximaMySql(string? valor, int maximo)
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+        {
+            return false;
+        }
+
+        // MySQL VARCHAR cuenta caracteres (utf8mb4), no bytes UTF-8 ni unidades UTF-16.
+        return valor.Trim().EnumerateRunes().Skip(maximo).Any();
     }
 
     private static void NormalizarCampos(Solicitud solicitud)

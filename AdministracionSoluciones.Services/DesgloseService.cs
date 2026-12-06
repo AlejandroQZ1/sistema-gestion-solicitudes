@@ -1,4 +1,5 @@
 using MySqlConnector;
+using System.Text;
 using AdministracionSoluciones.Entities;
 using AdministracionSoluciones.Repository;
 using AdministracionSoluciones.Services.Abstract;
@@ -13,11 +14,12 @@ namespace AdministracionSoluciones.Services
     {
         private const string Modulo = "Desgloses";
         public const string MensajeDatosRelacionados = "No se puede eliminar un registro con datos relacionados.";
+        public const string MensajeDesgloseDerivado = "No se puede eliminar un desglose proveniente de una propuesta aprobada.";
 
-        private readonly DesgloseRepository _desgloseRepository;
+        private readonly IDesgloseRepository _desgloseRepository;
         private readonly IBitacoraService _bitacoraService;
 
-        public DesgloseService(DesgloseRepository desgloseRepository, IBitacoraService bitacoraService)
+        public DesgloseService(IDesgloseRepository desgloseRepository, IBitacoraService bitacoraService)
         {
             _desgloseRepository = desgloseRepository;
             _bitacoraService = bitacoraService;
@@ -80,6 +82,11 @@ namespace AdministracionSoluciones.Services
                     return error;
                 }
 
+                if (await _desgloseRepository.GetSolicitudByIdAsync(desglose.SolicitudID) == null)
+                {
+                    return Resultado.Error("La solicitud indicada no existe.", nameof(Desglose.SolicitudID));
+                }
+
                 desglose.DesgloseID = await _desgloseRepository.InsertAsync(desglose);
 
                 // La bitácora utiliza los importes calculados por la base.
@@ -87,7 +94,7 @@ namespace AdministracionSoluciones.Services
                     ?? throw new InvalidOperationException("No se pudo consultar el desglose guardado.");
 
                 await _bitacoraService.RegistrarAsync(usuarioActual, Modulo, "Crear", DatosDesglose(guardado));
-                return Resultado.Ok("El desglose se registró correctamente.");
+                return Resultado.Ok("El desglose se registró correctamente.", desglose.DesgloseID);
             }
             catch (Exception ex)
             {
@@ -96,7 +103,7 @@ namespace AdministracionSoluciones.Services
             }
         }
 
-        public async Task<Resultado> ActualizarAsync(Desglose datos, string usuarioActual)
+        public async Task<Resultado> ActualizarAsync(Desglose datos, string usuarioActual, int? solicitudEsperadaId = null)
         {
             try
             {
@@ -105,6 +112,10 @@ namespace AdministracionSoluciones.Services
                 {
                     return Resultado.Error("El desglose no existe.");
                 }
+                if (solicitudEsperadaId.HasValue && anterior.SolicitudID != solicitudEsperadaId.Value)
+                {
+                    return Resultado.Error("El desglose indicado no existe para esta solicitud.");
+                }
 
                 var error = Validar(datos);
                 if (error != null)
@@ -112,10 +123,22 @@ namespace AdministracionSoluciones.Services
                     return error;
                 }
 
-                await _desgloseRepository.UpdateAsync(datos);
+                if (await _desgloseRepository.GetSolicitudByIdAsync(datos.SolicitudID) == null)
+                {
+                    return Resultado.Error("La solicitud indicada no existe.", nameof(Desglose.SolicitudID));
+                }
 
-                var guardado = await _desgloseRepository.GetByIdAsync(datos.DesgloseID)
-                    ?? throw new InvalidOperationException("No se pudo consultar el desglose guardado.");
+                await _desgloseRepository.UpdateAsync(datos, solicitudEsperadaId);
+
+                var guardado = await _desgloseRepository.GetByIdAsync(datos.DesgloseID);
+                if (guardado == null)
+                {
+                    return Resultado.Error("El desglose no existe.");
+                }
+                if (solicitudEsperadaId.HasValue && guardado.SolicitudID != solicitudEsperadaId.Value)
+                {
+                    return Resultado.Error("El desglose indicado no existe para esta solicitud.");
+                }
 
                 await _bitacoraService.RegistrarAsync(usuarioActual, Modulo, "Actualizar", new
                 {
@@ -132,7 +155,7 @@ namespace AdministracionSoluciones.Services
             }
         }
 
-        public async Task<Resultado> EliminarAsync(int id, string usuarioActual)
+        public async Task<Resultado> EliminarAsync(int id, string usuarioActual, int? solicitudEsperadaId = null)
         {
             try
             {
@@ -141,11 +164,26 @@ namespace AdministracionSoluciones.Services
                 {
                     return Resultado.Error("El desglose no existe.");
                 }
+                if (solicitudEsperadaId.HasValue && desglose.SolicitudID != solicitudEsperadaId.Value)
+                {
+                    return Resultado.Error("El desglose indicado no existe para esta solicitud.");
+                }
+
+                // EXT7 writes both lineage IDs only when an approved proposal's
+                // lines become the formal breakdown. Do not orphan that history.
+                if (desglose.DerivadoDePropuesta)
+                {
+                    return Resultado.Error(MensajeDesgloseDerivado);
+                }
 
                 // Las claves foráneas impiden borrar registros con datos relacionados.
                 try
                 {
-                    await _desgloseRepository.DeleteAsync(id);
+                    var filasEliminadas = await _desgloseRepository.DeleteAsync(id, solicitudEsperadaId);
+                    if (filasEliminadas == 0)
+                    {
+                        return Resultado.Error("El desglose no existe.");
+                    }
                 }
                 catch (MySqlException ex) when (ex.Number == 1451)
                 {
@@ -192,13 +230,37 @@ namespace AdministracionSoluciones.Services
             {
                 return Resultado.Error("Las horas no pueden ser negativas.", nameof(Desglose.Horas));
             }
+            if (d.Horas > 10000)
+            {
+                return Resultado.Error("Las horas no pueden exceder 10000.", nameof(Desglose.Horas));
+            }
+            if (decimal.Round(d.Horas, 2) != d.Horas)
+            {
+                return Resultado.Error("Las horas admiten como máximo dos decimales.", nameof(Desglose.Horas));
+            }
             if (d.Monto < 0)
             {
                 return Resultado.Error("El monto no puede ser negativo.", nameof(Desglose.Monto));
             }
+            if (d.Monto > 999999999999m)
+            {
+                return Resultado.Error("El monto no puede exceder 999999999999.", nameof(Desglose.Monto));
+            }
+            if (decimal.Round(d.Monto, 2) != d.Monto)
+            {
+                return Resultado.Error("El monto admite como máximo dos decimales.", nameof(Desglose.Monto));
+            }
             if (d.PorcentajeCobro < 0 || d.PorcentajeCobro > 100)
             {
                 return Resultado.Error("El porcentaje de cobro debe encontrarse entre 0% y 100%.", nameof(Desglose.PorcentajeCobro));
+            }
+            if (decimal.Round(d.PorcentajeCobro, 2) != d.PorcentajeCobro)
+            {
+                return Resultado.Error("El porcentaje de cobro admite como máximo dos decimales.", nameof(Desglose.PorcentajeCobro));
+            }
+            if (d.Observaciones?.EnumerateRunes().Count() > 1000)
+            {
+                return Resultado.Error("Las observaciones no pueden exceder 1000 caracteres.", nameof(Desglose.Observaciones));
             }
             return null;
         }

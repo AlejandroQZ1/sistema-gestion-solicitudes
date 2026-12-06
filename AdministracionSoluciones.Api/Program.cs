@@ -130,6 +130,28 @@ builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ITareaService, TareaService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
+// SOL1/SOL2 reutilizan los servicios y repositorios Dapper de Razor Pages.
+builder.Services.AddSingleton<AdministracionSoluciones.Repository.IDbConnectionFactory,
+    AdministracionSoluciones.Repository.DbConnectionFactory>();
+builder.Services.AddScoped<AdministracionSoluciones.Repository.ISolicitudRepository,
+    AdministracionSoluciones.Repository.SolicitudRepository>();
+builder.Services.AddScoped<AdministracionSoluciones.Repository.CatalogoRepository>();
+builder.Services.AddScoped<AdministracionSoluciones.Repository.DesgloseRepository>();
+builder.Services.AddScoped<AdministracionSoluciones.Repository.IDesgloseRepository>(sp =>
+    sp.GetRequiredService<AdministracionSoluciones.Repository.DesgloseRepository>());
+builder.Services.AddScoped<AdministracionSoluciones.Repository.BitacoraRepository>();
+builder.Services.AddScoped<AdministracionSoluciones.Services.Abstract.IBitacoraService,
+    AdministracionSoluciones.Services.BitacoraService>();
+builder.Services.AddScoped<AdministracionSoluciones.Services.Abstract.ICorreoService,
+    AdministracionSoluciones.Services.CorreoService>();
+builder.Services.AddScoped<AdministracionSoluciones.Services.CatalogoService>();
+builder.Services.AddScoped<AdministracionSoluciones.Services.Abstract.ICatalogoLookupService>(sp =>
+    sp.GetRequiredService<AdministracionSoluciones.Services.CatalogoService>());
+builder.Services.AddScoped<AdministracionSoluciones.Services.Abstract.ISolicitudService,
+    AdministracionSoluciones.Services.SolicitudService>();
+builder.Services.AddScoped<AdministracionSoluciones.Services.Abstract.IDesgloseService,
+    AdministracionSoluciones.Services.DesgloseService>();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -149,6 +171,9 @@ app.MapSesionEndpoints();
 app.MapTareaEndpoints();
 app.MapUsuarioEndpoints();
 app.MapCatalogoEndpoints();
+
+app.MapSolicitudAdministracionEndpoints();
+app.MapDesgloseEndpoints();
 
 app.Run();
 

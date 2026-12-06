@@ -24,6 +24,7 @@ const menuGroups = [
     label: 'Gestión',
     items: [
       { to: '/solicitudes', label: 'Solicitudes', icon: FileText },
+      { to: '/solicitudes/administrar', label: 'Mantenimiento de solicitudes', icon: FileText },
       { to: '/representantes', label: 'Representantes', icon: Users },
       { to: '/estados-solicitud', label: 'Estados de solicitud', icon: ListChecks },
     ],

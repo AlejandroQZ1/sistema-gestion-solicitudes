@@ -14,5 +14,11 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AdministracionSoluciones.Entities\AdministracionSoluciones.Entities.csproj" />
+    <ProjectReference Include="..\AdministracionSoluciones.Repository\AdministracionSoluciones.Repository.csproj" />
+    <ProjectReference Include="..\AdministracionSoluciones.Services\AdministracionSoluciones.Services.csproj" />
+  </ItemGroup>
+
 
 </Project>

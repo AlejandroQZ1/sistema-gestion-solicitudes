@@ -53,6 +53,13 @@ namespace AdministracionSoluciones.Entities
         [Display(Name = "Porcentaje de cobro (%)")]
         public decimal PorcentajeCobro { get; set; } = 100m;
 
+        // EXT7 lineage. These nullable columns identify formal rows copied from
+        // an approved proposal; SOL2 must preserve them during ordinary edits.
+        public int? DesglosePropuestaID { get; set; }
+        public int? PropuestaID { get; set; }
+
+        public bool DerivadoDePropuesta => DesglosePropuestaID.HasValue || PropuestaID.HasValue;
+
         // Propiedades de navegación / lectura para tablas y reportes
         public string? ConsecutivoOficio { get; set; }
         public string? TituloSolicitud { get; set; }
