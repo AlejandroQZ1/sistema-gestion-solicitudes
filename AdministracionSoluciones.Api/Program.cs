@@ -121,6 +121,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 builder.Services.AddScoped<UsuarioRepository>();
 builder.Services.AddScoped<TareaRepository>();
+builder.Services.AddScoped<CatalogoRepository>();
+builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddScoped<BitacoraRepository>();
 builder.Services.AddSingleton<ICifradoService, CifradoService>();
 builder.Services.AddScoped<IBitacoraService, BitacoraService>();
@@ -144,6 +146,7 @@ app.UseAuthorization();
 
 app.MapSesionEndpoints();
 app.MapTareaEndpoints();
+app.MapCatalogoEndpoints();
 
 app.Run();
 

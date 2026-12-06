@@ -4,6 +4,8 @@ import {
   FileText,
   LayoutDashboard,
   Menu,
+  Users,
+  ListChecks,
 } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { getStoredUser } from '../services/sessionStorage.js'
@@ -21,6 +23,8 @@ const menuGroups = [
     label: 'Gestión',
     items: [
       { to: '/solicitudes', label: 'Solicitudes', icon: FileText },
+      { to: '/representantes', label: 'Representantes', icon: Users },
+      { to: '/estados-solicitud', label: 'Estados de solicitud', icon: ListChecks },
     ],
   },
 ]

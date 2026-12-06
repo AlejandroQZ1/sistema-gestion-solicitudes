@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout.jsx'
+import CatalogoPage from './pages/CatalogoPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RequestsPage from './pages/RequestsPage.jsx'
@@ -17,6 +18,8 @@ function App() {
       <Route path="login" element={token ? <Navigate to="/" replace /> : <LoginPage />} />
       <Route element={token ? <AppLayout /> : <Navigate to="/login" replace state={{ requiereSesion: true }} />}>
         <Route index element={<HomePage />} />
+        <Route path="representantes" element={<CatalogoPage key="representantes" recurso="representantes" />} />
+        <Route path="estados-solicitud" element={<CatalogoPage key="estados-solicitud" recurso="estados-solicitud" />} />
         <Route path="solicitudes" element={<RequestsPage />} />
         <Route path="solicitudes/:solicitudId/tareas" element={<TasksPage />} />
         <Route path="solicitudes/:solicitudId/tareas/nueva" element={<TaskCreatePage />} />
